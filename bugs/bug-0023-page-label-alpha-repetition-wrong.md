@@ -11,7 +11,10 @@ page-label `A`/`a` styles use repeated letters (`…Z, AA, BB, CC, …, ZZ, AAA`
 to 27, so any alpha-numbered range with more than 26 pages is mislabeled.
 
 ## Affected code
-- `src/page_labels.rs:50-66` — `int_to_alpha`, used by `format_page_label` (`:68-78`).
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/page_labels.rs:53-69` — `int_to_alpha`, used by `format_page_label` (`:71-81`).
 
 ## What it does vs. what it should do
 PDF 32000-1 Table 159 defines the `A`/`a` styles as: `A` to `Z` for the first 26, then `AA` to `ZZ`

@@ -13,15 +13,18 @@ via `/ToUnicode` trips the threshold, so the preview is suppressed and `text_ext
 — while the JSON `text` field still holds the correct text, so the object self-contradicts.
 
 ## Affected code
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
 - `src/page_info.rs:33-54` — `is_garbled_text` (the ASCII-band heuristic).
-- `src/page_info.rs:147-158` — its use in the preview.
-- `src/page_info.rs:389-391` — the JSON `text_extractable: false`.
+- `src/page_info.rs:144-155` — its use in the preview.
+- `src/page_info.rs:386-388` — the JSON `text_extractable: false`.
 
 ## What it does vs. what it should do
 A page of `café résumé` or CJK text extracts correctly but has more than 50% of its characters outside
 `0x20..=0x7E`, so the heuristic labels it “(text not extractable — fonts lack Unicode mappings)” and
 sets `text_extractable: false`, even though the `text` field is populated with the correct string.  The
-test `garbled_text_unicode_chars` (`page_info.rs:862-867`) enshrines this, making it a design decision
+test `garbled_text_unicode_chars` (`page_info.rs:936-941`) enshrines this, making it a design decision
 rather than an accident.
 
 **SPEC DECISION REQUIRED** (do not blindly code-fix): the ASCII-only heuristic is wrong for non-Latin

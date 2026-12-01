@@ -12,10 +12,13 @@ content, the README `--depth` row lists a non-consumer, and the CLAUDE.md module
 files/functions for two modes.
 
 ## Affected code / docs
-- `src/types.rs:219` — `--page` help.
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/types.rs:342` — `--page` help.
 - `src/types.rs` — `--hex` help.
-- `src/types.rs:94+` (`after_long_help`) — the `regex=` description.
-- `README.md:106` — the `--depth` row.
+- `src/types.rs:154` (`after_long_help`, “Search expression syntax”) — the `regex=` description.
+- `README.md:127` — the `--depth` row.
 - `CLAUDE.md` — the mode → module table.  **Fixed 2026-09-04** by the portfolio CLAUDE.md audit: the two cells below plus four more the report had missed (`print_search` → `search_objects`, `print_validate` → `print_validation`, `print_embedded` → `print_embedded_files`, `page_labels_json_value` → `labels_json_value`, and `Config` → `DumpConfig`).  The remaining items are code (`--help` text) and README.
 
 ## What it does vs. what it should do (each a distinct inaccuracy)
@@ -24,14 +27,14 @@ files/functions for two modes.
 2. `--hex` help says “use with `--decode`”, but it also works with `--raw` (the debugging guide’s
    `--object 42 --raw --hex` row is correct).
 3. `after_long_help`: “`regex=<pattern>` Any key, Name, or String value matches the regex” — regex also
-   matches decoded stream content (`src/search.rs:129-152`; `DEBUGGING_WITH_PDF_DUMP.md:59` correctly
+   matches decoded stream content (the `RegexMatch` arm of `object_matches`, `src/search.rs:149-174`; `DEBUGGING_WITH_PDF_DUMP.md:79` correctly
    says “keys, values, and streams”).
-4. `README.md:106` `--depth` row says “(with `--tree`, `--tags`, `--json`)” — `--json` is not a
+4. `README.md:127` `--depth` row says “(with `--tree`, `--tags`, `--json`)” — `--json` is not a
    `--depth` consumer; only `tree.rs`/`structure.rs` read it (`--object N --depth 0` is identical to
-   `--object N`). `DEBUGGING_WITH_PDF_DUMP.md:46` is right.
+   `--object N`). `DEBUGGING_WITH_PDF_DUMP.md:66` is right.
 5. `CLAUDE.md` mode table: the `--list` row cites `object.rs` but the code is in `summary.rs`
-   (`lib.rs:413,454`); the `--inspect` row cites `print_inspect` but the function is `print_info`
-   (`inspect.rs:522`).
+   (the `DocMode::List` arms, `lib.rs:829,866`); the `--inspect` row cites `print_inspect` but the function is `print_info`
+   (`inspect.rs:525`).
 
 ## Reproduction
 Read each doc line against the cited code, or run the commands (e.g. `--object N --depth 0` vs

@@ -13,16 +13,19 @@ correctly reports object 8 as a `Reference`, but `--object`/`--inspect`/`--extra
 dereferenced target as though it were object 8.
 
 ## Affected code
-- Root cause: lopdf `Document::get_object` auto-dereferences reference chains.
-- `src/object.rs:305-311` — `print_single_object`.
-- `src/object.rs:364-397` — the JSON object builder.
-- `src/inspect.rs:524` and `src/inspect.rs:642` — inspect text and JSON.
-- `src/lib.rs:281-302` — `--extract-stream`.
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- Root cause: lopdf `Document::get_object` auto-dereferences reference chains.  Since bug-0020’s fix, every path below looks the object up through `helpers::find_object` (`src/helpers.rs:342-371`), whose final `doc.get_object(id)` is the dereferencing call; `--extract-image` (`src/lib.rs:544`) uses it too.
+- `src/object.rs:313` — `print_single_object`.
+- `src/object.rs:459-471` — `object_json_entry`, the JSON object builder.
+- `src/inspect.rs:526` (`print_info`) and `src/inspect.rs:644` (`inspect_json_value`) — inspect text and JSON.
+- `src/lib.rs:481-518` — `--extract-stream`.
 
 ## What it does vs. what it should do
 `--object 8` prints `Object 8 0 (Stream): << /Length 16 >> stream …` — object 4’s content — and
 `--inspect 8` reports “Object 8 is a stream.” The `Object::Reference` arm in `classify_object`
-(`inspect.rs:308-311`) is therefore dead code through these paths. `--extract-stream 8` extracts the
+(`inspect.rs:309-312`) is therefore dead code through these paths. `--extract-stream 8` extracts the
 target’s stream while naming object 8. `--list` is correct only because it does not dereference.
 
 A structure dumper should display the object’s _stored_ value — a reference — not the dereferenced

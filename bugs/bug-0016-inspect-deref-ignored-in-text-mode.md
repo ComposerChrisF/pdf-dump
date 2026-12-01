@@ -10,9 +10,12 @@
 output forms disagree for identical input.
 
 ## Affected code
-- `src/inspect.rs:554-562` — `print_info` hardcodes `deref: false` (and `depth: None`,
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/inspect.rs:556-564` — `print_info` hardcodes `deref: false` (and `depth: None`,
   `decode: false`) instead of using the real config.
-- `src/inspect.rs:655-663` — `inspect_json_value` passes `config.deref`/`config.depth` through.
+- `src/inspect.rs:657-665` — `inspect_json_value` passes `config.deref`/`config.depth` through.
 
 ## What it does vs. what it should do
 `--inspect 3 --deref` in text mode shows a bare `2 0 R`, while the same invocation with `--json`

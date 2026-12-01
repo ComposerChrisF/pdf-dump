@@ -11,9 +11,12 @@ dictionary’s direct top-level values.  A name inside an array (`/Filter [/Flat
 nested dictionary, or an indirect bare String object is never matched.
 
 ## Affected code
-- `src/search.rs:106-117` and `src/search.rs:131-144` — `value=`/`regex=` use `dict.iter().any(...)`
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/search.rs:122-138` and `src/search.rs:151-163` — `value=`/`regex=` use `dict.iter().any(...)`
   with no recursion into nested containers.
-- `src/search.rs:72-76` — non-dict/stream objects can never match anything.
+- `src/search.rs:85-89` — non-dict/stream objects can never match anything.
 
 ## What it does vs. what it should do
 `/Filter [/FlateDecode]` does not match `value=FlateDecode`; a name inside `/Encoding /Differences [...]`

@@ -13,11 +13,14 @@ cannot be searched (the word is reinterpreted as an operator), and `KeyEquals` c
 case-sensitively while comparing the value case-insensitively.
 
 ## Affected code
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
 - `src/search.rs:25` — splits the expression on every comma (AND-ed conditions).
 - `src/search.rs:36-51` — operator words tested case-insensitively _before_ falling through to
   `KeyEquals`, with no escape.
-- `src/search.rs:97-104` — the key is matched case-sensitively, the value case-insensitively.
-- Help: `src/types.rs:108-113`.
+- `src/search.rs:110-120` — the key is matched case-sensitively, the value case-insensitively.
+- Help: `src/types.rs:148-154`.
 
 ## What it does vs. what it should do
 None of this is documented. `--search "value=Doe, John"` splits into `value=Doe` and ` John`, and the

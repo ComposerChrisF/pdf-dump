@@ -11,8 +11,11 @@ silently ignored.  It is also the only mode outside the `print_json_with_recover
 documented “recovery object in every `--json` mode” cannot apply to it.
 
 ## Affected code
-- `src/lib.rs:281-315` — the `ExtractStream` arm of `dispatch_standalone` never checks `config.json`.
-- Docs: `README.md` (“add `--json` to any command”), `DEBUGGING_WITH_PDF_DUMP.md:38,46` (“`--json`
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/lib.rs:481-539` — the `ExtractStream` arm of `dispatch_standalone` never checks `config.json`.
+- Docs: `README.md` (“add `--json` to any command”), `DEBUGGING_WITH_PDF_DUMP.md:58,66` (“`--json`
   (all modes)”).
 
 ## What it does vs. what it should do

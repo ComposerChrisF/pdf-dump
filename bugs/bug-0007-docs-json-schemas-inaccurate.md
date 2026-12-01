@@ -11,16 +11,19 @@ do not match the actual output.  A JSON consumer written from this document brea
 the wrapper shape, and several inspect keys are all wrong.
 
 ## Affected code / docs
-- `DEBUGGING_WITH_PDF_DUMP.md` — “Object type mapping” (~lines 81-95), §Object (line 106), §Inspect
-  (lines 114-115), §List (108-109).
-- Code (authoritative): `src/object.rs:427,478,364-399`; `src/inspect.rs:640-680`; `src/summary.rs`
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `DEBUGGING_WITH_PDF_DUMP.md` — “Object type mapping” (lines 105-119), and under “Mode-specific schemas” §Object (line 130),
+  §Inspect (lines 138-139), §List (132-133).
+- Code (authoritative): `src/object.rs:514,565` (the dictionary and reference arms of `object_to_json`), `src/object.rs:442-471` (`objects_json_value`, `object_json_entry`); `src/inspect.rs:643-689` (`inspect_json_value`); `src/summary.rs`
   (`list_json_value`).
 
 ## What it does vs. what it should do (each confirmed by running the binary)
-1. Dictionary documented as `"keys": {...}` → actual field is `"entries"` (`object.rs:427`).
+1. Dictionary documented as `"keys": {...}` → actual field is `"entries"` (`object.rs:514`).
 2. Reference documented as `"object": "N M"` → actual is
    `{"type":"reference","object_number":N,"generation":G}` (plus `"resolved"` with `--deref`)
-   (`object.rs:478`).
+   (`object.rs:565`).
 3. `--object N --json` documented as a bare “type mapping” → actual is a wrapper
    `{object_number, generation, object:{...}}`; multiple numbers yield `{"objects":[...]}`; a missing
    object yields `{"error":"..."}`.

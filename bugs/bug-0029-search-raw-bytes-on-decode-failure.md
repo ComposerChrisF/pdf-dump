@@ -11,10 +11,12 @@
 
 ## Affected code
 
-- `src/search.rs:85-94` — `object_matches` lazily decodes the stream; the discard is at line 87: `let (decoded, _) = decode_stream(stream);`.  The warning that says “these bytes are not decoded content” is thrown away.  (The brief cited `:85-90`; the block actually spans `:85-94`, with the discard at `:87`.)
-- `src/stream.rs:204-215` — `decode_stream`’s contract: on an unsupported filter (`:204-210`) or a per-filter decode failure (`:212-215`) it returns the input bytes plus `Some(warning)`.  The contract is fine; the search caller ignores the second tuple element.
-- `src/search.rs:237-258` — `search_json_value` matches through the same `object_matches` and emits no warning field, so `--json` consumers get no signal either.
-- `src/types.rs:112` — the `--help` claim being violated: `stream=<text>` “Decoded stream content contains `<text>` (case-insensitive)”.  Same claim at `DEBUGGING_WITH_PDF_DUMP.md:34`.
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/search.rs:98-107` — `object_matches` lazily decodes the stream; the discard is at line 100: `let (decoded, _) = decode_stream(doc, stream);`.  The warning that says “these bytes are not decoded content” is thrown away.
+- `src/stream.rs:544-555` — `decode_stream`’s contract: on an unsupported filter (`:544-550`) or a per-filter decode failure (`:552-555`) it returns the input bytes plus `Some(warning)`.  The contract is fine; the search caller ignores the second tuple element.
+- `src/search.rs:256-277` — `search_json_value` matches through the same `object_matches` and emits no warning field, so `--json` consumers get no signal either.
+- `src/types.rs:153` — the `--help` claim being violated: `stream=<text>` “Decoded stream content contains `<text>` (case-insensitive)”.  Same claim at `DEBUGGING_WITH_PDF_DUMP.md:51`.
 
 ## What it does vs. what it should do
 
@@ -33,7 +35,7 @@ let decoded_content = if needs_stream {
 };
 ```
 
-When `decode_stream` fails, `decoded` is the _raw_ stream body — zlib bytes, JPEG data, whatever the file holds — and `StreamContains` / `RegexMatch` (`src/search.rs:119-128` and `:148-154`) then run a case-insensitive byte search over it as though it were the decoded content the help promised.  Every _other_ decode consumer in the crate (`print_stream_content`, `object_to_json`, `read_content_streams`) propagates the warning; the search path is the one consumer that drops it.
+When `decode_stream` fails, `decoded` is the _raw_ stream body — zlib bytes, JPEG data, whatever the file holds — and `StreamContains` / `RegexMatch` (`src/search.rs:139-148` and `:167-173`) then run a case-insensitive byte search over it as though it were the decoded content the help promised.  Every _other_ decode consumer in the crate (`print_stream_content`, `object_to_json`, `read_content_streams`) propagates the warning; the search path is the one consumer that drops it.
 
 Correct behavior: bytes the tool itself flagged as undecoded must never be searched as if they were decoded content.  An object whose stream could not be decoded is _Unknown_ with respect to a `stream=` condition — not a match, and not a provable non-match either.  Reporting “Found 0” after never actually examining the decoded content is a false absence claim (the positive-evidence-of-absence rule applies directly).
 
@@ -76,7 +78,7 @@ The false-miss direction can be pinned at the `search_objects`/`search_json_valu
 
 ## Suggested fix
 
-In `object_matches` (`src/search.rs:85-94`), keep the warning: `let (decoded, warning) = decode_stream(stream);`.  When `warning.is_some()`, do not evaluate `StreamContains`/`RegexMatch` against the returned bytes; instead surface the warning.  That requires widening the function’s return (or adding an out-parameter) so `search_objects` (`:159-220`) can print per-object stderr notes and `search_json_value` (`:237-258`) can emit a `warnings` field, and so `run()` can map “objects were skipped” onto the decided exit code.  Implement only after the **SPEC DECISION** above is made (recommended: skip-and-warn with exit 3).
+In `object_matches` (`src/search.rs:98-107`), keep the warning: `let (decoded, warning) = decode_stream(doc, stream);`.  When `warning.is_some()`, do not evaluate `StreamContains`/`RegexMatch` against the returned bytes; instead surface the warning.  That requires widening the function’s return (or adding an out-parameter) so `search_objects` (`:178-239`) can print per-object stderr notes and `search_json_value` (`:256-277`) can emit a `warnings` field, and so `run()` can map “objects were skipped” onto the decided exit code.  Implement only after the **SPEC DECISION** above is made (recommended: skip-and-warn with exit 3).
 
 ## Why the fix addresses the bug
 
@@ -86,4 +88,4 @@ Not matching against bytes the tool itself flagged as undecoded eliminates both 
 
 - Portfolio rule `positive-evidence-of-absence` — a stream the tool could not decode is Unknown, never “does not contain the text”; “Found 0” must mean “looked and it was not there”.
 - Portfolio rule `cli-exit-codes` — findings (the tool ran but could not fully examine the data) belong on exit 3, never silent 0.
-- No existing test pins the buggy behavior: every `StreamContains` test in `src/search.rs` (`search_stream_contains_matches` at `:614`, `search_stream_contains_case_insensitive` at `:630`, `search_stream_no_match` at `:641`, `search_stream_and_key_combined` at `:664`) uses an _unfiltered_ stream, so the decode-failure path is entirely uncovered.
+- No existing test pins the buggy behavior: every `StreamContains` test in `src/search.rs` (`search_stream_contains_matches` at `:746`, `search_stream_contains_case_insensitive` at `:767`, `search_stream_no_match` at `:782`, `search_stream_and_key_combined` at `:806`) uses an _unfiltered_ stream, so the decode-failure path is entirely uncovered.

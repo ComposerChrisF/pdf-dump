@@ -11,8 +11,11 @@ out-of-range `--page` fails a run in modes where `--page` does nothing at all, w
 `--page` is silently ignored.  Neither behavior is documented.
 
 ## Affected code
-- `src/lib.rs:189-195` — the out-of-range `--page` guard runs unconditionally for every mode.
-- Docs: `DEBUGGING_WITH_PDF_DUMP.md:45` documents `--page` as filtering only
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/lib.rs:280-290` — the out-of-range `--page` guard runs unconditionally for every mode.
+- Docs: `DEBUGGING_WITH_PDF_DUMP.md:65` documents `--page` as filtering only
   `--text`/`--operators`/`--annotations`/`--find-text`.
 
 ## What it does vs. what it should do
@@ -20,7 +23,7 @@ out-of-range `--page` fails a run in modes where `--page` does nothing at all, w
 fails with exit 1 because the guard fires regardless of whether the mode consumes `--page`.  Same
 accepted-but-ignored class, lower stakes: `--decode`, `--truncate`, `--deref`, `--hex` are accepted
 with every mode and ignored where inapplicable; `--dot` is ignored under `--json`
-(`--tree --dot --json` emits JSON; `args.dot` is only read in the text branch, `lib.rs:497-503`).
+(`--tree --dot --json` emits JSON; `args.dot` is only read in the text branch, `lib.rs:895-901`).
 
 **SPEC DECISION REQUIRED** (do not blindly code-fix): choose the contract.
 - Option A: reject or warn when `--page` (or another inert modifier) is supplied to a mode that

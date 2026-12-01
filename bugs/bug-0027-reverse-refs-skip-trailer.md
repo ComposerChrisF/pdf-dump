@@ -11,8 +11,11 @@ always referenced by the trailer’s `/Root` — is reported as referenced by no
 absence claim about the one object that is always referenced.
 
 ## Affected code
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
 - `src/refs.rs:57-74` — `collect_reverse_refs` iterates only `doc.objects`.
-- `src/inspect.rs:607-623` — prints “(none)” when empty; JSON `referenced_by: []`.
+- `src/inspect.rs:609-626` — prints “(none)” when empty; JSON `referenced_by: []`.
 
 ## What it does vs. what it should do
 The trailer’s `/Root`, `/Info`, and `/Encrypt` are real references. `--inspect <catalog>` on any

@@ -35,8 +35,10 @@ $ pdf-dump bugs/bug-0038/ligature-gap.pdf --text --json | jq .reliability
 
 ## Affected code
 
-- `src/text.rs:772–777`: a font with a parsed `/ToUnicode` CMap is recorded `Reliability::Reliable` statically, before any code is decoded.
-- `src/text.rs:1251–1266`, `document_verdict`: the only usage-aware downgrade is the document-wide `LOW_COVERAGE_THRESHOLD = 0.20` (`src/text.rs:14`).  A handful of unmapped codes in a long page never reaches it.  The function’s own comment argues that “a suppressed [downgrade] costs silently wrong text”, which is what happens here below the threshold.
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/text.rs:944–949`, in `build_font_decoder`: a font with a parsed `/ToUnicode` CMap is recorded `Reliability::Reliable` statically, before any code is decoded.
+- `src/text.rs:1437–1452`, `document_verdict`: the only usage-aware downgrade is the document-wide `LOW_COVERAGE_THRESHOLD = 0.20` (`src/text.rs:17`).  A handful of unmapped codes in a long page never reaches it.  The function’s own comment argues that “a suppressed [downgrade] costs silently wrong text”, which is what happens here below the threshold.
 
 ## Suggested fix
 

@@ -13,7 +13,10 @@ with stream bodies silently missing and no banner; under `--strict` the detectio
 opted into reports nothing and exits 0 on a malformed file.
 
 ## Affected code
-- `src/lib.rs:125-127` — `if recover::has_candidates(&doc) && let Ok(raw) = std::fs::read(&args.file)`
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/lib.rs:212-214` — `if recover::has_candidates(&doc) && let Ok(raw) = std::fs::read(&args.file)`
   — an `Err` from `fs::read` is folded into “nothing to recover/detect” and silently dropped.
 
 ## What it does vs. what it should do

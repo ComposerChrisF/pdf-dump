@@ -14,6 +14,9 @@ length as the true body length — with exit 0.  The feature that exists to make
 loud instead produces silent, wrong content while claiming success.
 
 ## Affected code
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
 - `src/recover.rs:187` — `let mut body_end = body_start + find_subslice(&region[body_start..], b"endstream")?;`
   the closing-keyword search: bare first match, no boundary or context check, and searching
   `region` (unbounded by `endobj`) rather than `head`.
@@ -36,7 +39,7 @@ and bound the search to this object’s region (`head`, not `region`).  When mul
 ## Reproduction
 Build a page whose content stream embeds the literal bytes `endstream` and has more content after it,
 then corrupt its `/Length` so lopdf drops it to a bare dictionary (the technique in
-`tests/integration.rs` `create_malformed_length_pdf`, ~line 2641):
+`tests/integration.rs` `create_malformed_length_pdf`, line 3441):
 
 ```
 content = b"BT\n/F1 24 Tf\n72 700 Td\n(before endstream after) Tj\n72 600 Td\n(TAILTEXT) Tj\nET"

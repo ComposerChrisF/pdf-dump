@@ -12,7 +12,10 @@ than `2^32 − 1` is silently truncated to its low 32 bits instead of being reje
 exactly one leftover character (illegal, since it cannot encode any byte) is also mishandled.
 
 ## Affected code
-- `src/stream.rs:47-57` — `decode_ascii85`: the accumulation loop and `value.to_be_bytes()[4..]`
+
+_Line numbers re-anchored to commit `533ba0e` (v0.39.1, 30-Nov-2026).  If they drift again, the named function, test, or heading is the anchor._
+
+- `src/stream.rs:50-60` — `decode_ascii85`: the accumulation loop and `value.to_be_bytes()[4..]`
   output, with no overflow check and no rejection of a 1-character final group.
 
 ## What it does vs. what it should do
