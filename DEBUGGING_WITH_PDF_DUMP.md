@@ -2,6 +2,22 @@
 
 Use `pdf-dump` instead of writing Python/shell scripts to inspect PDF internals.  This guide covers everything needed to use the tool and interpret its output.
 
+## Contents
+
+- Quick lookup: “I need to...” → command
+- Combinability rules
+- Search syntax
+- Text strings
+- Validation checks (10)
+- PDF structure primer
+- JSON output schemas: object type mapping; mode-specific schemas
+- Debugging decision tree
+- Stream filters
+- Exporting images
+- What pdf-dump does not read
+- Content stream operators
+- Tips
+
 ## Quick lookup: “I need to...” → command
 
 | Goal | Command |
